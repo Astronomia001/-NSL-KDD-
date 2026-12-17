@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络异常流量检测系统</title>
+<style>
+  :root {
+    --bg: #f5f7fa; --card: #ffffff; --line: #e3e8ef;
+    --primary: #1f3a5f; --accent: #2f6feb; --danger: #c0392b;
+    --ok: #1e8e5a; --warn: #d68910; --text: #1f2933; --muted: #6b7785;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+         background: var(--bg); color: var(--text); }
+  header { background: var(--primary); color: #fff; padding: 14px 28px;
+           display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 600; letter-spacing: 1px; }
+  header .sub { font-size: 12px; opacity: .8; }
+  nav { background: #fff; border-bottom: 1px solid var(--line); padding: 0 28px; display: flex; gap: 4px; }
+  nav button { background: transparent; color: var(--muted); border: 0; padding: 12px 18px;
+               font-size: 14px; cursor: pointer; border-bottom: 2px solid transparent; }
+  nav button.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .wrap { max-width: 1180px; margin: 20px auto; padding: 0 20px; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 8px;
+          padding: 16px 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 14px; margin: 0 0 12px; color: var(--primary);
+             border-left: 3px solid var(--accent); padding-left: 8px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  button { background: var(--accent); color: #fff; border: 0; border-radius: 4px;
+           padding: 7px 14px; font-size: 13px; cursor: pointer; }
+  button.ghost { background: #eef3fb; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  select, input[type=file] { font-size: 13px; padding: 6px; border: 1px solid var(--line);
+                             border-radius: 4px; background: #fff; }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th, td { padding: 7px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 500; background: #fafbfd; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px;
+           font-size: 12px; color: #fff; }
+  .b-Normal { background: var(--ok); } .b-DoS { background: var(--danger); }
+  .b-Probe { background: var(--warn); } .b-R2L { background: #8e44ad; }
+  .b-U2R { background: #2c3e50; }
+  .verdict { font-size: 22px; font-weight: 700; margin: 6px 0; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .bar { height: 8px; background: #eef1f6; border-radius: 4px; overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); }
+  .dist-row { display: grid; grid-template-columns: 60px 1fr 44px; gap: 8px;
+              align-items: center; font-size: 12px; margin: 4px 0; }
+  .kpi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .kpi div { background: #fafbfd; border: 1px solid var(--line); border-radius: 6px;
+             padding: 10px; text-align: center; }
+  .kpi b { display: block; font-size: 20px; color: var(--primary); }
+  .feat { font-family: Consolas, monospace; font-size: 11.5px; color: #334;
+          background: #fafbfd; border: 1px solid var(--line); border-radius: 4px;
+          padding: 8px; max-height: 220px; overflow: auto; white-space: pre-wrap; }
+  .tag { font-size: 11px; color: var(--muted); }
+  .scroll { max-height: 420px; overflow: auto; }
+  .warn { color: var(--danger); font-size: 12px; }
+  .model-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px;
+                margin-bottom: 10px; display: flex; justify-content: space-between;
+                align-items: center; gap: 12px; }
+  .model-card.active { border-color: var(--accent); background: #f4f8ff; }
+  .model-card h3 { margin: 0 0 4px; font-size: 14px; }
+  .pill { background: var(--accent); color: #fff; font-size: 11px; border-radius: 10px;
+          padding: 1px 8px; margin-left: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>基于 NSL-KDD 与机器学习的网络异常流量检测系统</h1>
+  <div class="sub">毕业设计项目</div>
+</header>
+
+<nav>
+  <button class="active" data-tab="detect">检测</button>
+  <button data-tab="import">数据导入</button>
+  <button data-tab="models">模型管理</button>
+</nav>
+
+<div class="wrap">
+  <div class="kpi" style="margin-bottom:16px">
+    <div><b id="kpi-total">-</b><span class="tag">累计检测</span></div>
+    <div><b id="kpi-attack">-</b><span class="tag">检出攻击</span></div>
+    <div><b id="kpi-acc">-</b><span class="tag">当前模型准确率</span></div>
+  </div>
+
+  <!-- ================= 检测 ================= -->
+  <section id="tab-detect">
+    <div class="grid">
+      <div>
+        <div class="card">
+          <h2>单条流量检测</h2>
+          <div class="row">
+            <select id="sample-cat">
+              <option value="any">随机（任意类别）</option>
+              <option value="normal">正常流量</option>
+              <option value="anomaly">异常流量</option>
+              <option value="DoS">DoS 攻击</option>
+              <option value="Probe">Probe 探测</option>
+              <option value="R2L">R2L 入侵</option>
+              <option value="U2R">U2R 提权</option>
+            </select>
+            <button class="ghost" onclick="loadSample()">载入测试集样本</button>
+            <button onclick="detect()">开始检测</button>
+          </div>
+          <div class="muted" style="margin-bottom:8px">载入样本后可核对“真实标签”，用于演示模型判断是否正确。</div>
+          <div class="feat" id="feature-box">（尚未载入样本）</div>
+        </div>
+
+        <div class="card">
+          <h2>检测结果</h2>
+          <div id="verdict" class="verdict muted">等待检测…</div>
+          <div id="truth" class="muted"></div>
+          <div id="dist" style="margin-top:12px"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>攻击类型分布（全部记录）</h2>
+          <div id="dist-chart"></div>
+        </div>
+
+        <div class="card">
+          <h2>最近检测记录</h2>
+          <table>
+            <thead><tr><th>时间</th><th>来源</th><th>判定</th><th>置信度</th><th>模型</th></tr></thead>
+            <tbody id="records"><tr><td colspan="5" class="muted">暂无记录</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 数据导入 ================= -->
+  <section id="tab-import" hidden>
+    <div class="card">
+      <h2>批量检测：上传 CSV</h2>
+      <div class="row">
+        <input type="file" id="csv-file" accept=".csv">
+        <button class="ghost" onclick="previewCsv()">解析并预览</button>
+        <button id="btn-batch" onclick="runBatch()" disabled>开始批量检测</button>
+      </div>
+      <div class="muted">CSV 需包含 40 维特征列（列名与模型特征一致），可包含 label 列用于核对真实标签。</div>
+      <div id="csv-info" style="margin-top:10px"></div>
+      <div id="csv-preview" style="margin-top:8px"></div>
+    </div>
+
+    <div class="card" id="batch-result-card" hidden>
+      <h2>批量检测结果</h2>
+      <div id="batch-summary" class="muted"></div>
+      <div id="batch-dist" style="margin:10px 0"></div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>#</th><th>预测类别</th><th>真实标签</th><th>置信度</th></tr></thead>
+          <tbody id="batch-table"></tbody>
+        </table>
+      </div>
+      <div class="muted" style="margin-top:6px" id="batch-note"></div>
+    </div>
+  </section>
+
+  <!-- ================= 模型管理 ================= -->
+  <section id="tab-models" hidden>
+    <div class="card">
+      <h2>模型列表</h2>
+      <div id="model-list" class="muted">加载中…</div>
+      <div class="muted" style="margin-top:8px">
+        切换模型后，后续检测将使用所选模型；选择会在服务重启后保留。
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const CLASS_ZH = {Normal: "正常流量", DoS: "拒绝服务", Probe: "探测扫描",
+                  R2L: "远程入侵", U2R: "权限提升"};
+const COLORS = {Normal: "#1e8e5a", DoS: "#c0392b", Probe: "#d68910",
+                R2L: "#8e44ad", U2R: "#2c3e50"};
+let current = null;
+
+async function j(url, opt) {
+  const r = await fetch(url, opt);
+  if (!r.ok) {
+    let msg = r.statusText;
+    try { msg = (await r.json()).detail || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+// ---------- 页签 ----------
+document.querySelectorAll("nav button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const tab = btn.dataset.tab;
+    activateTab(tab);
+    history.replaceState(null, "", "#" + tab);
+  });
+});
+
+// ---------- 单条检测 ----------
+async function loadSample() {
+  const cat = document.getElementById("sample-cat").value;
+  try {
+    const d = await j("/api/sample?category=" + encodeURIComponent(cat));
+    current = d;
+    const box = document.getElementById("feature-box");
+    box.textContent = Object.entries(d.features)
+      .map(([k, v]) => k.padEnd(26, " ") + v).join("\n");
+    document.getElementById("truth").textContent =
+      "真实标签：" + d.true_label + "（" + (d.true_category || "") + "）";
+    const v = document.getElementById("verdict");
+    v.textContent = "样本已载入，点击「开始检测」";
+    v.className = "verdict muted";
+    document.getElementById("dist").innerHTML = "";
+  } catch (e) { alert("载入失败：" + e.message); }
+}
+
+async function detect() {
+  if (!current) { alert("请先载入样本"); return; }
+  try {
+    const d = await j("/api/detect", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({features: current.features})
+    });
+    const v = document.getElementById("verdict");
+    v.textContent = d.category_zh + "（" + d.category + "）";
+    v.className = "verdict";
+    v.style.color = d.is_attack ? "var(--danger)" : "var(--ok)";
+    document.getElementById("truth").textContent =
+      "置信度 " + (d.confidence * 100).toFixed(1) + "%　真实标签：" + current.true_label;
+    renderDist("dist", d.distribution);
+    refreshStats(); refreshRecords();
+  } catch (e) { alert("检测失败：" + e.message); }
+}
+
+function renderDist(elId, dist) {
+  const box = document.getElementById(elId);
+  box.innerHTML = Object.entries(dist).sort((a, b) => b[1] - a[1]).map(([k, p]) => `
+    <div class="dist-row">
+      <span>${CLASS_ZH[k] || k}</span>
+      <div class="bar"><i style="width:${(p * 100).toFixed(1)}%;background:${COLORS[k] || "#2f6feb"}"></i></div>
+      <span>${(p * 100).toFixed(1)}%</span>
+    </div>`).join("");
+}
+
+// ---------- 数据导入 ----------
+let previewOk = false;
+
+async function previewCsv() {
+  const f = document.getElementById("csv-file").files[0];
+  if (!f) { alert("请选择 CSV 文件"); return; }
+  const fd = new FormData(); fd.append("file", f);
+  try {
+    const d = await j("/api/csv/preview", {method: "POST", body: fd});
+    previewOk = d.missing.length === 0;
+    document.getElementById("btn-batch").disabled = !previewOk;
+    const info = document.getElementById("csv-info");
+    info.innerHTML =
+      `<div>共 <b>${d.n_rows}</b> 行、${d.n_cols} 列；` +
+      (d.has_label ? "包含 label 列，可核对真实标签。" : "不含 label 列，仅输出预测结果。") +
+      `</div>` +
+      (d.missing.length
+        ? `<div class="warn">缺少特征列（${d.missing.length} 个）：${d.missing.slice(0, 6).join("、")}…</div>`
+        : `<div class="muted">特征列校验通过。</div>`);
+    if (!previewOk) {
+      document.getElementById("csv-preview").innerHTML = "";
+      return;
+    }
+    const cols = d.columns.filter(c => c !== "label").slice(0, 6);
+    const rows = d.preview.map(r =>
+      "<tr>" + cols.map(c => `<td>${r[c]}</td>`).join("") + "</tr>").join("");
+    document.getElementById("csv-preview").innerHTML =
+      `<div class="muted">前 5 行预览（显示前 ${cols.length} 列）</div>` +
+      `<div class="scroll"><table><thead><tr>` +
+      cols.map(c => `<th>${c}</th>`).join("") +
+      `</tr></thead><tbody>${rows}</tbody></table></div>`;
+  } catch (e) { alert("解析失败：" + e.message); }
+}
+
+async function runBatch() {
+  const f = document.getElementById("csv-file").files[0];
+  if (!f) { alert("请选择 CSV 文件"); return; }
+  if (!previewOk) { alert("请先解析并预览，确认特征列完整"); return; }
+  const fd = new FormData(); fd.append("file", f);
+  const btn = document.getElementById("btn-batch");
+  btn.disabled = true; btn.textContent = "检测中…";
+  try {
+    const d = await j("/api/detect/csv", {method: "POST", body: fd});
+    document.getElementById("batch-result-card").hidden = false;
+    const s = Object.entries(d.summary).map(([k, v]) => `${CLASS_ZH[k] || k} ${v}`).join("　");
+    document.getElementById("batch-summary").textContent =
+      `共 ${d.total} 条　${s}`;
+    const max = Math.max(1, ...Object.values(d.summary));
+    document.getElementById("batch-dist").innerHTML = ["Normal", "DoS", "Probe", "R2L", "U2R"]
+      .map(k => {
+        const v = d.summary[k] || 0;
+        return `<div class="dist-row"><span>${CLASS_ZH[k]}</span>
+          <div class="bar"><i style="width:${(v / max * 100).toFixed(1)}%;background:${COLORS[k]}"></i></div>
+          <span>${v}</span></div>`;
+      }).join("");
+    const show = d.results.slice(0, 100);
+    document.getElementById("batch-table").innerHTML = show.map((r, i) => `<tr>
+      <td>${i + 1}</td>
+      <td><span class="badge b-${r.category}">${CLASS_ZH[r.category] || r.category}</span></td>
+      <td>${r.true_label || "-"}</td>
+      <td>${(r.confidence * 100).toFixed(1)}%</td></tr>`).join("");
+    document.getElementById("batch-note").textContent =
+      d.total > 100 ? `仅显示前 100 条，共计 ${d.total} 条。` : "";
+    refreshStats(); refreshRecords();
+  } catch (e) { alert("批量检测失败：" + e.message); }
+  btn.disabled = false; btn.textContent = "开始批量检测";
+}
+
+// ---------- 模型管理 ----------
+async function loadModels() {
+  try {
+    const d = await j("/api/models");
+    document.getElementById("model-list").innerHTML = d.models.map(m => `
+      <div class="model-card ${m.active ? "active" : ""}">
+        <div>
+          <h3>${m.name}${m.active ? '<span class="pill">当前模型</span>' : ""}</h3>
+          <div class="muted">${m.note}　文件：${m.file}</div>
+          <div class="muted">五分类准确率 ${m.metrics && m.metrics.accuracy != null ? (m.metrics.accuracy * 100).toFixed(2) + "%" : "-"}
+            　宏平均 F1 ${m.metrics && m.metrics.f1_macro != null ? m.metrics.f1_macro.toFixed(4) : "-"}</div>
+        </div>
+        <div>
+          ${m.active ? "" : `<button onclick="switchModel('${m.id}')" ${m.available ? "" : "disabled"}>设为当前模型</button>`}
+        </div>
+      </div>`).join("");
+  } catch (e) {
+    document.getElementById("model-list").textContent = "加载失败：" + e.message;
+  }
+}
+
+async function switchModel(id) {
+  try {
+    const d = await j("/api/models/active", {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({id})
+    });
+    alert("已切换为：" + d.name);
+    loadModels(); refreshMeta();
+  } catch (e) { alert("切换失败：" + e.message); }
+}
+
+async function refreshMeta() {
+  try {
+    const m = await j("/api/meta");
+    if (m.metrics && m.metrics.accuracy != null) {
+      document.getElementById("kpi-acc").textContent =
+        (m.metrics.accuracy * 100).toFixed(1) + "%";
+    }
+  } catch (e) { console.warn(e); }
+}
+
+// ---------- 统计与记录 ----------
+async function refreshStats() {
+  const d = await j("/api/stats");
+  document.getElementById("kpi-total").textContent = d.total;
+  document.getElementById("kpi-attack").textContent = d.attacks;
+  const max = Math.max(1, ...Object.values(d.distribution));
+  document.getElementById("dist-chart").innerHTML = ["Normal", "DoS", "Probe", "R2L", "U2R"]
+    .map(k => {
+      const v = d.distribution[k] || 0;
+      return `<div class="dist-row"><span>${CLASS_ZH[k]}</span>
+        <div class="bar"><i style="width:${(v / max * 100).toFixed(1)}%;background:${COLORS[k]}"></i></div>
+        <span>${v}</span></div>`;
+    }).join("");
+}
+
+async function refreshRecords() {
+  const rows = await j("/api/records?limit=12");
+  const tb = document.getElementById("records");
+  tb.innerHTML = rows.length ? rows.map(r => `<tr>
+      <td>${r.created_at}</td><td>${r.source}</td>
+      <td><span class="badge b-${r.category}">${CLASS_ZH[r.category] || r.category}</span></td>
+      <td>${(r.confidence * 100).toFixed(1)}%</td>
+      <td>${r.model || "-"}</td></tr>`).join("")
+    : '<tr><td colspan="5" class="muted">暂无记录</td></tr>';
+}
+
+function activateTab(tab) {
+  if (!["detect", "import", "models"].includes(tab)) tab = "detect";
+  document.querySelectorAll("nav button").forEach(b =>
+    b.classList.toggle("active", b.dataset.tab === tab));
+  ["detect", "import", "models"].forEach(t =>
+    document.getElementById("tab-" + t).hidden = (t !== tab));
+  if (tab === "models") loadModels();
+}
+
+(async function init() {
+  await refreshMeta();
+  try { refreshStats(); refreshRecords(); } catch (e) { console.warn(e); }
+  // 支持通过 #import / #models 直接打开对应页签
+  if (location.hash) activateTab(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>

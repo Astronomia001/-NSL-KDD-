@@ -1,0 +1,14 @@
+{
+  "model": "HistGradientBoostingClassifier",
+  "task": "5-class",
+  "accuracy": 0.7823811213626686,
+  "f1_macro": 0.5679778023313777,
+  "classes": [
+    "Normal",
+    "DoS",
+    "Probe",
+    "R2L",
+    "U2R"
+  ],
+  "n_features": 40
+}

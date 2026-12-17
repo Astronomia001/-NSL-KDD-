@@ -1,0 +1,199 @@
+
+===== binary =====
+
+--- 决策树 (n_train=125973) ---
+Acc=0.7820 F1macro=0.7814 F1weighted=0.7798
+  Normal   support=  9711 P=0.6710 R=0.9692 F1=0.7930
+  Anomaly  support= 12833 P=0.9649 R=0.6404 F1=0.7698
+
+--- 随机森林 (n_train=125973) ---
+Acc=0.7703 F1macro=0.7692 F1weighted=0.7670
+  Normal   support=  9711 P=0.6577 R=0.9730 F1=0.7849
+  Anomaly  support= 12833 P=0.9680 R=0.6168 F1=0.7535
+
+--- 极端随机树 (n_train=125973) ---
+Acc=0.7867 F1macro=0.7862 F1weighted=0.7847
+  Normal   support=  9711 P=0.6757 R=0.9707 F1=0.7968
+  Anomaly  support= 12833 P=0.9668 R=0.6475 F1=0.7756
+
+--- 梯度提升树 (n_train=125973) ---
+Acc=0.8092 F1macro=0.8091 F1weighted=0.8083
+  Normal   support=  9711 P=0.7008 R=0.9720 F1=0.8144
+  Anomaly  support= 12833 P=0.9700 R=0.6860 F1=0.8037
+
+--- 朴素贝叶斯 (n_train=125973) ---
+Acc=0.5664 F1macro=0.5269 F1weighted=0.5080
+  Normal   support=  9711 P=0.4983 R=0.9928 F1=0.6636
+  Anomaly  support= 12833 P=0.9781 R=0.2437 F1=0.3902
+
+--- 逻辑回归 (n_train=125973) ---
+Acc=0.7536 F1macro=0.7531 F1weighted=0.7516
+  Normal   support=  9711 P=0.6503 R=0.9260 F1=0.7640
+  Anomaly  support= 12833 P=0.9175 R=0.6232 F1=0.7422
+
+--- 多层感知机 (n_train=125973) ---
+Acc=0.7875 F1macro=0.7875 F1weighted=0.7871
+  Normal   support=  9711 P=0.6881 R=0.9267 F1=0.7898
+  Anomaly  support= 12833 P=0.9248 R=0.6821 F1=0.7851
+
+--- 决策树 (n_train=20000) ---
+Acc=0.7742 F1macro=0.7733 F1weighted=0.7714
+  Normal   support=  9711 P=0.6622 R=0.9713 F1=0.7875
+  Anomaly  support= 12833 P=0.9664 R=0.6251 F1=0.7592
+
+--- 随机森林 (n_train=20000) ---
+Acc=0.7771 F1macro=0.7763 F1weighted=0.7744
+  Normal   support=  9711 P=0.6650 R=0.9725 F1=0.7899
+  Anomaly  support= 12833 P=0.9680 R=0.6292 F1=0.7627
+
+--- 极端随机树 (n_train=20000) ---
+Acc=0.7858 F1macro=0.7852 F1weighted=0.7837
+  Normal   support=  9711 P=0.6745 R=0.9717 F1=0.7963
+  Anomaly  support= 12833 P=0.9679 R=0.6451 F1=0.7742
+
+--- 梯度提升树 (n_train=20000) ---
+Acc=0.7731 F1macro=0.7721 F1weighted=0.7701
+  Normal   support=  9711 P=0.6607 R=0.9726 F1=0.7869
+  Anomaly  support= 12833 P=0.9678 R=0.6221 F1=0.7573
+
+--- 朴素贝叶斯 (n_train=20000) ---
+Acc=0.5663 F1macro=0.5264 F1weighted=0.5074
+  Normal   support=  9711 P=0.4983 R=0.9939 F1=0.6638
+  Anomaly  support= 12833 P=0.9814 R=0.2427 F1=0.3891
+
+--- 逻辑回归 (n_train=20000) ---
+Acc=0.7558 F1macro=0.7554 F1weighted=0.7539
+  Normal   support=  9711 P=0.6525 R=0.9268 F1=0.7658
+  Anomaly  support= 12833 P=0.9187 R=0.6264 F1=0.7449
+
+--- K近邻 (n_train=20000) ---
+Acc=0.7781 F1macro=0.7773 F1weighted=0.7754
+  Normal   support=  9711 P=0.6658 R=0.9732 F1=0.7907
+  Anomaly  support= 12833 P=0.9689 R=0.6304 F1=0.7638
+
+--- 支持向量机 (n_train=20000) ---
+Acc=0.7706 F1macro=0.7697 F1weighted=0.7678
+  Normal   support=  9711 P=0.6597 R=0.9655 F1=0.7838
+  Anomaly  support= 12833 P=0.9598 R=0.6231 F1=0.7556
+
+===== multi =====
+
+--- 决策树 (n_train=125973) ---
+Acc=0.7620 F1macro=0.5623 F1weighted=0.7195
+  Normal   support=  9711 P=0.6655 R=0.9716 F1=0.7899
+  DoS      support=  7460 P=0.9526 R=0.8298 F1=0.8869
+  Probe    support=  2421 P=0.8218 R=0.5770 F1=0.6780
+  R2L      support=  2885 P=0.9592 R=0.0489 F1=0.0930
+  U2R      support=    67 P=0.7619 R=0.2388 F1=0.3636
+
+--- 随机森林 (n_train=125973) ---
+Acc=0.7557 F1macro=0.5078 F1weighted=0.7138
+  Normal   support=  9711 P=0.6521 R=0.9738 F1=0.7811
+  DoS      support=  7460 P=0.9629 R=0.8003 F1=0.8741
+  Probe    support=  2421 P=0.8668 R=0.6101 F1=0.7161
+  R2L      support=  2885 P=0.9847 R=0.0447 F1=0.0855
+  U2R      support=    67 P=0.5000 R=0.0448 F1=0.0822
+
+--- 极端随机树 (n_train=125973) ---
+Acc=0.7716 F1macro=0.5473 F1weighted=0.7312
+  Normal   support=  9711 P=0.6740 R=0.9718 F1=0.7959
+  DoS      support=  7460 P=0.9624 R=0.8091 F1=0.8791
+  Probe    support=  2421 P=0.8391 R=0.7261 F1=0.7786
+  R2L      support=  2885 P=0.9634 R=0.0548 F1=0.1036
+  U2R      support=    67 P=0.6364 R=0.1045 F1=0.1795
+
+--- 梯度提升树 (n_train=125973) ---
+Acc=0.7824 F1macro=0.5680 F1weighted=0.7513
+  Normal   support=  9711 P=0.7061 R=0.9696 F1=0.8171
+  DoS      support=  7460 P=0.9633 R=0.8438 F1=0.8996
+  Probe    support=  2421 P=0.7678 R=0.6473 F1=0.7024
+  R2L      support=  2885 P=0.6647 R=0.1175 F1=0.1997
+  U2R      support=    67 P=0.1707 R=0.3134 F1=0.2211
+
+--- 朴素贝叶斯 (n_train=125973) ---
+Acc=0.4730 F1macro=0.3299 F1weighted=0.4926
+  Normal   support=  9711 P=0.5178 R=0.6074 F1=0.5590
+  DoS      support=  7460 P=0.8896 R=0.4755 F1=0.6197
+  Probe    support=  2421 P=0.9225 R=0.0983 F1=0.1777
+  R2L      support=  2885 P=0.1595 R=0.3244 F1=0.2139
+  U2R      support=    67 P=0.0423 R=0.6567 F1=0.0794
+
+--- 逻辑回归 (n_train=125973) ---
+Acc=0.7606 F1macro=0.5681 F1weighted=0.7153
+  Normal   support=  9711 P=0.6644 R=0.9302 F1=0.7751
+  DoS      support=  7460 P=0.9199 R=0.8299 F1=0.8726
+  Probe    support=  2421 P=0.8771 R=0.7724 F1=0.8214
+  R2L      support=  2885 P=0.5909 R=0.0135 F1=0.0264
+  U2R      support=    67 P=0.7500 R=0.2239 F1=0.3448
+
+--- 多层感知机 (n_train=125973) ---
+Acc=0.7578 F1macro=0.5766 F1weighted=0.7247
+  Normal   support=  9711 P=0.6640 R=0.9350 F1=0.7766
+  DoS      support=  7460 P=0.9104 R=0.8294 F1=0.8680
+  Probe    support=  2421 P=0.8638 R=0.6154 F1=0.7188
+  R2L      support=  2885 P=0.9455 R=0.1081 F1=0.1941
+  U2R      support=    67 P=0.7368 R=0.2090 F1=0.3256
+
+--- 决策树 (n_train=20000) ---
+Acc=0.7492 F1macro=0.5440 F1weighted=0.7109
+  Normal   support=  9711 P=0.6839 R=0.9209 F1=0.7849
+  DoS      support=  7460 P=0.9656 R=0.8363 F1=0.8963
+  Probe    support=  2421 P=0.5463 R=0.6427 F1=0.5906
+  R2L      support=  2885 P=0.9787 R=0.0478 F1=0.0912
+  U2R      support=    67 P=0.8824 R=0.2239 F1=0.3571
+
+--- 随机森林 (n_train=20000) ---
+Acc=0.7537 F1macro=0.4994 F1weighted=0.7108
+  Normal   support=  9711 P=0.6499 R=0.9742 F1=0.7796
+  DoS      support=  7460 P=0.9622 R=0.7987 F1=0.8728
+  Probe    support=  2421 P=0.8685 R=0.6031 F1=0.7118
+  R2L      support=  2885 P=1.0000 R=0.0388 F1=0.0747
+  U2R      support=    67 P=1.0000 R=0.0299 F1=0.0580
+
+--- 极端随机树 (n_train=20000) ---
+Acc=0.7697 F1macro=0.5055 F1weighted=0.7202
+  Normal   support=  9711 P=0.6701 R=0.9727 F1=0.7935
+  DoS      support=  7460 P=0.9644 R=0.8202 F1=0.8865
+  Probe    support=  2421 P=0.8498 R=0.7361 F1=0.7888
+  R2L      support=  2885 P=1.0000 R=0.0007 F1=0.0014
+  U2R      support=    67 P=0.6667 R=0.0299 F1=0.0571
+
+--- 梯度提升树 (n_train=20000) ---
+Acc=0.7597 F1macro=0.5331 F1weighted=0.7282
+  Normal   support=  9711 P=0.6757 R=0.9713 F1=0.7970
+  DoS      support=  7460 P=0.9608 R=0.7614 F1=0.8495
+  Probe    support=  2421 P=0.8040 R=0.7117 F1=0.7550
+  R2L      support=  2885 P=0.9858 R=0.0964 F1=0.1756
+  U2R      support=    67 P=0.0562 R=0.2090 F1=0.0886
+
+--- 朴素贝叶斯 (n_train=20000) ---
+Acc=0.5160 F1macro=0.4034 F1weighted=0.5321
+  Normal   support=  9711 P=0.5218 R=0.6555 F1=0.5811
+  DoS      support=  7460 P=0.8869 R=0.4154 F1=0.5658
+  Probe    support=  2421 P=0.9301 R=0.3684 F1=0.5278
+  R2L      support=  2885 P=0.2211 R=0.4406 F1=0.2944
+  U2R      support=    67 P=0.0350 R=0.0746 F1=0.0476
+
+--- 逻辑回归 (n_train=20000) ---
+Acc=0.7613 F1macro=0.5578 F1weighted=0.7146
+  Normal   support=  9711 P=0.6638 R=0.9307 F1=0.7749
+  DoS      support=  7460 P=0.9193 R=0.8311 F1=0.8730
+  Probe    support=  2421 P=0.8818 R=0.7794 F1=0.8275
+  R2L      support=  2885 P=0.8065 R=0.0087 F1=0.0171
+  U2R      support=    67 P=0.8571 R=0.1791 F1=0.2963
+
+--- K近邻 (n_train=20000) ---
+Acc=0.7647 F1macro=0.4950 F1weighted=0.7165
+  Normal   support=  9711 P=0.6657 R=0.9732 F1=0.7906
+  DoS      support=  7460 P=0.9645 R=0.8168 F1=0.8845
+  Probe    support=  2421 P=0.8337 R=0.6898 F1=0.7550
+  R2L      support=  2885 P=1.0000 R=0.0083 F1=0.0165
+  U2R      support=    67 P=0.3333 R=0.0149 F1=0.0286
+
+--- 支持向量机 (n_train=20000) ---
+Acc=0.7475 F1macro=0.4803 F1weighted=0.7001
+  Normal   support=  9711 P=0.6460 R=0.9707 F1=0.7757
+  DoS      support=  7460 P=0.9640 R=0.7690 F1=0.8556
+  Probe    support=  2421 P=0.8438 R=0.6919 F1=0.7603
+  R2L      support=  2885 P=0.9333 R=0.0049 F1=0.0097
+  U2R      support=    67 P=0.0000 R=0.0000 F1=0.0000

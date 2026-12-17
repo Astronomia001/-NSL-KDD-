@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 数据集（体积较大，请按 README 说明自行下载）
+data/
+work/
+
+# 内部与个人材料（不随公开仓库分发）
+历年文件/
+*工作安排/
+docs/过程材料/
+docs/毕业设计执行手册_2027届.*
+docs/导师研究方向与课题组资料调研.*
+scripts/build_docs_v2.py
+
+# 运行产物与临时文件
+outputs/detections.db
+outputs/edge_profile/
+outputs/experiments/model_rf_multi.joblib
+outputs/experiments/results.partial.json
+*.log
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
